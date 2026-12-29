@@ -55,7 +55,8 @@ label.f{display:grid;gap:4px;font-weight:600;font-size:15px}input:disabled{backg
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 18px;z-index:99;max-width:90vw;width:max-content}#toast:empty{display:none}
 pre{white-space:pre-wrap;font:inherit;background:var(--pink);padding:12px;border-radius:10px;margin:0}
 </style>
-<dialog id="dlg" aria-labelledby="dt"><form id="frm" novalidate></form></dialog>
+<dialog id="dlg" aria-labelledby="dt"><form id="frm" novalidate></form><div id="kp" hidden aria-label="แป้นตัวเลข"></div></dialog>
+<style>#kp{position:sticky;bottom:0;z-index:4;background:#efe3e2;border-top:1px solid var(--line);padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}#kp[hidden]{display:none}#kp.pg{position:fixed;inset:auto 0 0 0;z-index:9;max-width:600px;margin:auto}#kp p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 4px 8px}#kp p b{font:500 26px/1.2 Mitr,sans-serif}#kp div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#kp button{min-height:50px;background:#fff;font-size:22px}#kp .g{grid-template-columns:1fr 1fr;margin-top:8px}#kp .g button{font-size:17px}#kp .g .pri{background:var(--wine)}#dlg.kpo footer{display:none}input.kf{outline:3px solid var(--stamp);outline-offset:2px}input.kf.ks{background:#e4dcfb!important}body.lk{position:fixed;left:0;right:0;overflow:hidden}</style>
 <style>#ask{max-width:420px;width:calc(100% - 32px);margin:auto;border-radius:18px;max-height:84dvh}#ask .b{padding:20px 20px 8px;gap:10px}#ask h2{margin:0}#ask ul{list-style:none;margin:0;padding:0}#ask li{border-bottom:1px solid var(--line);padding:8px 0}#ask li b{text-align:right}#ask footer{position:sticky;bottom:0;background:#fff;grid-template-columns:1fr 1fr;padding:12px 20px 20px;border:0}#ask .del{background:var(--bad)}</style>
 <dialog id="ask" aria-labelledby="aq"><div class="b"><h2 id="aq"></h2><div id="ad"></div></div><footer><button id="an">กลับไปแก้</button><button class="pri" id="ay"></button></footer></dialog>
 <div id="toast" role="status" popover="manual" style="border:0;margin:0;top:auto;right:auto"></div>
@@ -160,8 +161,8 @@ function pnl(){const m=month(),pk=Object.fromEntries(packs().map(p=>[p.id,p]));l
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;try{t.hidePopover()}catch{}try{t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{t.textContent='';try{t.hidePopover()}catch{}},3200)};
 // popup ตรวจสอบก่อนบันทึก: เปิดหลังตรวจข้อมูลผ่านแล้ว ก่อนเขียนครั้งแรก
 let gate=null;
-function ask({t,d='',y='ยืนยัน',del}){return new Promise(r=>{const D=$('ask');let v=false;$('aq').textContent=t;$('ad').innerHTML=d;$('ay').textContent=y;$('ay').classList.toggle('del',!!del);$('an').textContent=del?'ไม่ทำ':'กลับไปแก้';$('ay').onclick=()=>{v=true;D.close()};$('an').onclick=()=>D.close();D.onclose=()=>r(v);D.showModal();D.scrollTop=0;$('an').focus()})}
-async function pass(){const x=gate;if(!x||x.ok)return;if(!await ask(x))throw{cancel:1};x.ok=1}
+function ask({t,d='',y='ยืนยัน',del}){return new Promise(r=>{const D=$('ask');let v=false;$('aq').textContent=t;$('ad').innerHTML=d;$('ay').textContent=y;$('ay').classList.toggle('del',!!del);$('an').textContent=del?'ไม่ทำ':'กลับไปแก้';$('ay').onclick=()=>{v=true;D.close()};$('an').onclick=()=>D.close();D.onclose=()=>{unlock();r(v)};lock();D.showModal();D.scrollTop=0;$('an').focus()})}
+async function pass(){const x=gate;if(!x||x.ok)return;await kbDown();if(!await ask(x))throw{cancel:1};x.ok=1}
 const rowsH=l=>`<ul>${l.map(x=>`<li class="r"><span>${E(x[0])}</span><b>${x[2]!=null?`<small>${E(x[2]||'ว่าง')} → </small>`:''}${E(x[1]||'ว่าง')}</b></li>`).join('')}</ul>`;
 function formRows(ch){const o=[],sel=(e,i)=>e.options[i]?.text||'';
  for(const e of $('frm').querySelectorAll('.f input,.f select,.ck input')){if(!e.offsetParent)continue;const lb=(e.closest('label').firstChild.nodeType===3?e.closest('label').firstChild:e.closest('label')).textContent.trim();
@@ -256,8 +257,30 @@ function trace(){const s=q.trim().toUpperCase();if(!s)return`<h2>ล็อตล
  return l?`<h2><span class="id" style="font-size:20px">${E(id)}</span> ${l.hold?'<span class="tag b">กักไว้</span>':''}</h2><div class="tree"><h3>รับเข้า ${dt(l.ts)}</h3><p>${KN[l.kind||'C']}, ${E(l.sup)}, ${lotInf(l)}</p>${l.items?`<p>${l.items.map(i=>E(cut(i.c).n)+' '+kg(i.kg)).join(', ')} กก.</p>`:''}${l.kt?`<small>เชือดเสร็จ ${dt(l.kt)}</small><br>`:''}${l.ch?`<small>เข้าห้องเย็น ${dt(l.ch)}</small><br>`:''}<small>เอกสาร ${E(l.doc||'ไม่ได้ระบุ')}</small></div>${cs.map(x=>`<div class="tree"><h3>${x.whole?'ขายทั้งซีก':'ตัดแต่ง'} ${dt(x.ts)}</h3><p>${x.out.map(y=>E(cut(y.c).n)+' '+kg(y.kg)).join(', ')} กก.</p></div>`).join('')}${os.map(({o,k})=>`<div class="tree"><h3>${E(o.name)}</h3><p>${k.map(y=>E(cut(y[0]).n)+' '+kg(y[1])).join(', ')} กก.</p><small>${E(o.tel)}, ${ST[o.st]}, ${E(o.id)}</small></div>`).join('')||'<div class="tree"><p>ยังไม่ได้ส่งให้ลูกค้ารายใด</p></div>'}<button style="margin-top:14px" class="${l.hold?'':'bad'}" data-c="hold:${E(id)}">${l.hold?'ปลดกัก ให้ขายต่อได้':'กักล็อตนี้ หยุดตัดและหยุดขาย'}</button>`:''}).join('')}
 
 function draw(){if(mode==='load')return;$('demo').hidden=mode==='live';$('demoT').textContent='ข้อมูลตัวอย่าง กดลองได้ทุกปุ่ม ไม่มีการบันทึก';$('demoB').textContent=!user?'เข้าสู่ระบบ':real.cfg?'กลับข้อมูลจริง':'เริ่มใช้จริง';
- const f=document.activeElement;if(f?.id==='q'&&$('tr'))$('tr').innerHTML=trace();else if(!(f?.tagName==='INPUT'&&$('v').contains(f)))$('v').innerHTML=V[tab]();calcP();
+ const f=document.activeElement;if(f?.id==='q'&&$('tr'))$('tr').innerHTML=trace();else if(!(f?.tagName==='INPUT'&&$('v').contains(f))&&!(kT&&$('v').contains(kT)))$('v').innerHTML=V[tab]();calcP();roNum();
  $('nav').innerHTML=NAV.map(n=>`<button data-a="go:${n[0]}" ${tab===n[0]?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('')}
+
+// ---------- แป้นตัวเลขในแอพ (มือถือ) ----------
+// iPhone มีบั๊ก: พอแป้นพิมพ์ของเครื่องหุบลง จุดที่กดติดจะเลื่อนไม่ตรงกับปุ่ม จึงใช้แป้นของแอพเองกับช่องตัวเลข
+const TOUCH=matchMedia('(pointer:coarse)').matches;let kT=null,kB='',kN=0;
+const kFields=()=>[...(kT.closest('#dlg')||$('v')).querySelectorAll('input[type=number]')].filter(e=>!e.disabled&&e.offsetParent);
+const roNum=()=>{if(TOUCH)for(const e of document.querySelectorAll('input[type=number]'))e.readOnly=true};
+function kDraw(){const l=kT.getAttribute('aria-label')||(kT.labels?.[0]?.querySelector('b')||[...(kT.labels?.[0]?.childNodes||[])].find(n=>n.nodeType===3))?.textContent||'';$('kp').querySelector('span').textContent=l.trim();$('kp').querySelector('b').textContent=kB||'0';kT.classList.toggle('ks',!!kN&&!!kB)}
+function kOpen(e){if(kT)kT.classList.remove('kf','ks');kT=e;kB=e.value;kN=1;const K=$('kp'),d=e.closest('#dlg');(d||document.body).append(K);K.className=d?'':'pg';if(d)d.classList.add('kpo');
+ K.innerHTML=`<p><span></span><b></b></p><div>${[1,2,3,4,5,6,7,8,9,'.',0,'⌫'].map(k=>`<button type="button" data-k="${k}" ${k==='⌫'?'aria-label="ลบ"':''}>${k}</button>`).join('')}</div><div class="g"><button type="button" data-k="next">ช่องถัดไป</button><button type="button" class="pri" data-k="ok">ตกลง</button></div>`;K.hidden=false;e.classList.add('kf');kDraw();
+ e.focus({preventScroll:true});if(d){const h=d.querySelector('header').getBoundingClientRect().bottom,k=K.getBoundingClientRect().top,r=e.getBoundingClientRect();d.scrollTop+=r.top+r.height/2-(h+k)/2}else{const r=e.getBoundingClientRect(),m=innerHeight-K.offsetHeight-40;if(r.bottom>m)scrollBy(0,r.bottom-m)}}
+function kClose(){if(!kT)return;kT.classList.remove('kf','ks');kT=null;$('kp').hidden=true;$('dlg').classList.remove('kpo');$('dlg').append($('kp'))}
+function kKey(k){if(k==='ok')return kClose();if(k==='next'){const f=kFields(),n=f[f.indexOf(kT)+1];return n?kOpen(n):kClose()}
+ if(k==='⌫')kB=kB.slice(0,-1);else{if(kN)kB='';if(k==='.'){if(kB.includes('.'))return;kB=(kB||'0')+'.'}else{if(/\.\d\d$/.test(kB)||kB.replace('.','').length>8)return;kB=kB==='0'?k:kB+k}}
+ kN=0;kT.value=kB.replace(/\.$/,'');kT.dispatchEvent(new Event('input',{bubbles:true}));if(kT)kDraw()}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#kp'))e.preventDefault()});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){kKey(k.dataset.k);return}if(!TOUCH)return;const n=e.target.closest('label')?.control||e.target;if(n.matches?.('input[type=number]')){if(!n.disabled)kOpen(n)}else if(kT&&!e.target.closest('#kp'))kClose()},true);
+// ล็อกหน้าหลังตอนเปิดหน้าต่าง และจัดตำแหน่งใหม่หลังแป้นพิมพ์ตัวหนังสือหุบ
+let lkY=null;const lock=()=>{if(lkY!==null)return;lkY=scrollY;document.body.style.top=-lkY+'px';document.body.classList.add('lk')},unlock=()=>{if(lkY===null||$('dlg').open||$('ask').open)return;const y=lkY;lkY=null;document.body.classList.remove('lk');document.body.style.top='';scrollTo(0,y)};
+const typing=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!a.readOnly&&!/checkbox|radio|date/.test(a.type)};
+function settle(){if(typing())return;if(lkY!==null){scrollTo(0,1);scrollTo(0,0)}else scrollTo(scrollX,scrollY);for(const i of['dlg','ask']){const d=$(i);if(d.open){const y=d.scrollTop;d.style.display='none';void d.offsetHeight;d.style.display='';d.scrollTop=y}}}
+if(TOUCH){document.addEventListener('focusout',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!e.target.readOnly&&!/checkbox|radio/.test(e.target.type))for(const t of[60,350,700])setTimeout(settle,t)})}
+async function kbDown(){kClose();if(!TOUCH||!typing())return;document.activeElement.blur();await new Promise(r=>setTimeout(r,450));settle()}
 
 // ---------- ฟอร์ม ----------
 const F=(id,l,v='',t='text',x='')=>`<label class="f">${l}<input id="f_${id}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${E(v)}" ${x}></label>`;
@@ -305,9 +328,9 @@ const credit=(c,add)=>{if(!c)return'';const o=val(S.orders).filter(x=>x.cid===c.
 const addPay=(o,amt,ac)=>({pays:[...payOf(o),{amt:r2(amt),ac,ts:Date.now()}]});
 async function whole(l,k){const n=Date.now();await put('cuts',{id:nid('C'),lot:l.id,kind:lk(l),whole:1,kgIn:r2(k),ts:n,exp:expOf(l,n),costIn:r2(k*l.price),out:[{c:'WH',kg:r2(k),cost:l.price}]})}
 function bill(a){const o=S.orders[a];return`${cfg().shop}\nใบส่งของ ${o.id} (${KN[o.kind||'C']})${o.kind==='W'&&o.items[0].picks?'\nปรุงหรือแช่เย็นก่อน '+hm(oexp(o))+' น.':''}\nลูกค้า ${o.name}\nส่ง${due(o.due)} ${o.addr||''}\n\n${o.items.map(i=>`${cut(i.c).n} ${kg(act(i))} กก. x ${i.price} = ${bt(act(i)*i.price)}`).join('\n')}${o.fee?`\nค่าส่ง ${bt(o.fee)}`:''}\nรวม ${bt(total(o))}${o.st==='new'?' (ประมาณ รอชั่งจริง)':''}\n${due_(o)<0?'รับเงินแล้ว '+bt(got(o))+' ต้องคืน '+bt(-due_(o)):pd(o)?'ชำระแล้ว':got(o)?'รับแล้ว '+bt(got(o))+' คงเหลือ '+bt(due_(o)):'ยังไม่ชำระ ('+o.pay+')'}${o.doneTs&&o.st==='done'?`\nถึงมือลูกค้า ${dt(o.doneTs)}`:''}`}
-function open_(n,a=''){const x=X[n],k=n==='order'&&!all('customers').length;sheet=[n,a];$('frm').innerHTML=`<header class="r"><h2 id="dt" style="margin:0">${E(x.t(a))}</h2><button type="button" data-a="close">ปิด</button></header><div class="b">${x.h(a)}</div>${x.s?`<footer><p id="err" class="bad" role="alert"></p><button class="pri" id="sv">${x.b}</button></footer>`:''}`;x.c?.(a);if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
-const close_=()=>{sheet=null;$('dlg').close()};
-$('dlg').addEventListener('close',()=>{sheet=null});
+function open_(n,a=''){kClose();const x=X[n],k=n==='order'&&!all('customers').length;sheet=[n,a];$('frm').innerHTML=`<header class="r"><h2 id="dt" style="margin:0">${E(x.t(a))}</h2><button type="button" data-a="close">ปิด</button></header><div class="b">${x.h(a)}</div>${x.s?`<footer><p id="err" class="bad" role="alert"></p><button class="pri" id="sv">${x.b}</button></footer>`:''}`;x.c?.(a);roNum();if(!$('dlg').open){lock();$('dlg').showModal()}$('dlg').scrollTop=0}
+const close_=()=>{kClose();sheet=null;$('dlg').close();unlock()};
+$('dlg').addEventListener('close',()=>{sheet=null;kClose();unlock()});
 $('frm').addEventListener('input',()=>{$('err')&&($('err').textContent='');sheet&&X[sheet[0]].c?.(sheet[1])});
 $('frm').addEventListener('submit',async e=>{e.preventDefault();const[n,a]=sheet,b=$('sv');if(!b||b.disabled)return;b.disabled=true;gate=n==='bill'||n==='plist'?null:formGate(n,a);try{const m=await X[n].s(a);close_();draw();if(tab!=='home')scrollTo(0,0);toast(m||'บันทึกแล้ว')}catch(x){if(!x.cancel)$('err').textContent=x.m||'บันทึกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';b.disabled=false}finally{gate=null}});
 
