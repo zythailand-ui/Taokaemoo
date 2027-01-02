@@ -65,6 +65,7 @@ pre{white-space:pre-wrap;font:inherit;background:var(--pink);padding:12px;border
 <dialog id="ask" aria-labelledby="aq"><div class="b"><h2 id="aq"></h2><div id="ad"></div></div><footer><button id="an">กลับไปแก้</button><button class="pri" id="ay"></button></footer></dialog>
 <style>
 /* จอโน้ตบุ๊ก: เมนูซ้าย การ์ดหลายคอลัมน์ ฟอร์มสองคอลัมน์ (มือถือไม่ใช้ส่วนนี้) */
+.pig g[data-a],.pig g[data-a]:focus,.pig g[data-a]:focus-visible{outline:none}.kbd .pig g[data-a]:focus-visible path{fill:#ffd58a}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(.95)}.pri:not(:disabled):hover{filter:brightness(1.25)}.pig g[data-a]:hover{opacity:.8}}
 @media(min-width:600px){main .fil{display:flex;flex-wrap:wrap;gap:0}main .fil .ck{width:auto;margin-right:32px}}@media(min-width:1000px){.seg.trio{max-width:640px}
 body{padding:0 0 32px 200px}body.lk{padding-left:200px}.w{max-width:1320px;padding:0 28px}main.w{padding-top:24px}
@@ -464,6 +465,8 @@ function open_(n,a=''){kClose();const x=X[n],k=n==='order'&&!all('customers').le
 const snap=()=>[...$('frm').querySelectorAll('input,select')].map(e=>/checkbox|radio/.test(e.type)?+e.checked:e.value).join('|');let snap0='';
 const close_=()=>{kClose();sheet=null;$('dlg').close();unlock()};
 $('dlg').addEventListener('cancel',e=>{if(e.target!==$('dlg'))return;e.preventDefault();A.close()});
+// กรอบเลือกบนรูปหมู แสดงเฉพาะตอนใช้คีย์บอร์ด
+document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kbd')},true);document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
 $('dlg').addEventListener('close',()=>{sheet=null;kClose();unlock()});
 $('frm').addEventListener('input',()=>{dSave();$('err')&&($('err').textContent='');sheet&&X[sheet[0]].c?.(sheet[1])});
 $('frm').addEventListener('submit',async e=>{e.preventDefault();const[n,a]=sheet,b=$('sv');if(!b||b.disabled)return;b.disabled=true;gate=n==='bill'||n==='plist'?null:formGate(n,a);try{const m=await X[n].s(a);close_();draw();if(tab!=='home')scrollTo(0,0);toast(m||'บันทึกแล้ว')}catch(x){if(!x.cancel)$('err').textContent=x.m||'บันทึกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';b.disabled=false}finally{gate=null}});
